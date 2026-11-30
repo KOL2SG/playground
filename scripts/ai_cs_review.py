@@ -21,7 +21,7 @@ Environment (set by .github/workflows/cflite_pr.yml, un-comment the review step)
   GITHUB_REPOSITORY  -> e.g. KOL2SG/playground
   PR_NUMBER          -> e.g. 42 (from github.event.pull_request.number)
 """
-from typing import Any
+from typing import Any, Tuple
 
 import json
 import os
@@ -51,7 +51,7 @@ API_HEADERS = {
 SARIF_API = "https://api.github.com/repos/{repo}/code-scanning/sarifs/{sarif_id}"
 
 
-def find_sarif_for_pr(repo: str, pr_number: str) -> tuple[dict, int]:
+def find_sarif_for_pr(repo: str, pr_number: str) -> Tuple[dict, int]:
     """Return the SARIF JSON and its run ID for PR #pr_number.
 
     GitHub code scanning uploads a SARIF per ref; the PR's head/merge ref is
