@@ -21,7 +21,7 @@ Environment (set by .github/workflows/cflite_pr.yml, un-comment the review step)
   GITHUB_REPOSITORY  -> e.g. KOL2SG/playground
   PR_NUMBER          -> e.g. 42 (from github.event.pull_request.number)
 """
-from typing import Any, Tuple
+from typing import Any, Tuple, List
 
 import json
 import os
@@ -91,7 +91,7 @@ def find_sarif_for_pr(repo: str, pr_number: str) -> Tuple[dict, int]:
     return matches[0], matches[0].get("id")
 
 
-def fetch_sarif(repo: str, sarif_id: int) -> list[dict]:
+def fetch_sarif(repo: str, sarif_id: int) -> List[dict]:
     """Download the SARIF for one code-scanning run and return its findings
     (one dict per result, across every `runs[].results[]`)."""
     url = f"https://api.github.com/repos/{urllib.parse.quote(repo, safe='')}/code-scanning/sarifs/{sarif_id}"
