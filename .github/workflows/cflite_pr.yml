@@ -68,6 +68,10 @@ jobs:
         # See later section on "Git repo for storage".
         # storage-repo: https://${{ secrets.PERSONAL_ACCESS_TOKEN }}@github.com/OWNER/STORAGE-REPO-NAME.git
         # storage-repo-branch: main   # Optional. Defaults to "main"
+    - name: Checkout PR
+      uses: KOL2SG/checkout@main
+      with:
+        fetch-depth: 0
     - name: Run Ollama-backed code-scanning review
       if: always()
       env:
