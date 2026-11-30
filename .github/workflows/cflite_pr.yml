@@ -5,7 +5,8 @@ on:
     paths:
       - '**'
 permissions:
-  contents: read          # Needed to download/read the code changesread-all
+  contents: read          # Needed to download/read the code changes
+  security-events: read   # Needed to list + download code-scanning SARIFs
   pull-requests: write    # Needed so the runner can post inline comments on the PR [source: 9]
   issues: write           # Backup permission required by some comment actions [source: 9]
 jobs:
@@ -67,15 +68,14 @@ jobs:
         # See later section on "Git repo for storage".
         # storage-repo: https://${{ secrets.PERSONAL_ACCESS_TOKEN }}@github.com/OWNER/STORAGE-REPO-NAME.git
         # storage-repo-branch: main   # Optional. Defaults to "main"
-    # - name: Run Ollama-backed review
-    #   if: always()
-    #   env:
-    #     OLLAMA_URL: http://127.0.0.1:11434/api/generate
-    #     OLLAMA_MODEL: qwen3.8:latest
-    #     # OLLAMA_MODEL: beam:cloud
-    #     GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-    #     PR_NUMBER: ${{ github.event.pull_request.number }}
-    #   run: python3 scripts/ai_clusterfuzz_review.py
+    - name: Run Ollama-backed code-scanning review
+      if: always()
+      env:
+        OLLAMA_URL: http://127.0.0.1:11434/api/generate
+        OLLAMA_MODEL: qwen3.8:latest
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+      run: python3 scripts/ai_cs_review.py
     - name: Upload ClusterFuzzLite SARIF to code scanning
       if: always()
       uses: KOL2SG/codeql-action/upload-sarif@main

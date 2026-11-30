@@ -200,6 +200,7 @@ The LLM reviewer reads a PR diff (with optional Draugr JSON), sends it to a loca
 | Script | Input | Output |
 |------|-------|--------|
 | `scripts/ai_review.py` | `pr.diff` + Draugr JSON (optional env `DRAUGR_JSON`) | PR comment (AI review) |
+| `scripts/ai_cs_review.py` | GitHub code-scanning SARIF ID (default 3) | PR comment (AI code-scanning / ClusterFuzzLite fix review) |
 | `scripts/ai_clusterfuzz_review.py` | `cifuzz-sarif/results.sarif` | PR comment (AI review of the fuzz report) |
 | `scripts/ai_security_review.py` | `draugr-out/report.json` | PR comment (AI security review) |
 | `scripts/pr_review.py` | `pr.diff` + build gate + Draugr `draugr-out` | PR review comment (uses localhost:11434, model `hf.co/unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M`) |
@@ -213,6 +214,30 @@ GITHUB_TOKEN=<repo+issues token>
 GITHUB_REPOSITORY=KOL2SG/playground
 PR_NUMBER=<pr-number>
 ```
+
+### ai_cs_review.py — AI review of a GitHub code-scanning SARIF
+
+Pulls the SARIF for one code-scanning run (default ID 3, i.e. the
+`security/code-scanning/3` tab), extracts every finding, prompts the local
+Ollama model for a concrete fix, and posts the result as a PR comment.
+
+```bash
+export OLLAMA_URL=http://127.0.0.1:11434/api/generate
+export OLLAMA_MODEL=qwen3.8:latest
+export GITHUB_TOKEN=<repo+issues token>
+export GITHUB_REPOSITORY=KOL2SG/playground
+export PR_NUMBER=<pr-number>
+
+python scripts/ai_cs_review.py
+```
+
+The LLM prompt asks for a short, actionable report: a findings table (rule,
+severity, file:line, finding, suggested fix) plus a "high-risk" call-out for
+crashes, memory corruption, undefined behaviour, data races, and leaks. It
+explicitly tells the model not to fix the input/fuzzer harness but to fix the
+code under test.
+
+---
 
 ### Workflows
 
@@ -232,6 +257,7 @@ PR_NUMBER=<pr-number>
 | `cflite_batch.yml` | every 6 hours | Batch fuzzing (address sanitizer). |
 | `clang-code-coverage.yml` | push `main`/`test` | Per-file Clang-18 coverage (dynamic, edge coverage). |
 | `ai-code-reviews.yml` | PR | Ollama PR diff review → PR comment. |
+| `ai-cs-review.yml` | PR | ClusterFuzzLite SARIF upload + AI code-scanning review (Ollama) → PR comment. |
 | `ai-security-review.yml` | PR | Draugr scan + Ollama security review → PR comment. |
 | `go-fuzz.yml` (new) | PR → `src/GO/**` | Go native fuzzing (`go test -fuzz`). |
 | `security_check.yml.bak`, `draugr.yml.bak` | — | Backup / reference Draugr static-analysis workflows. |
