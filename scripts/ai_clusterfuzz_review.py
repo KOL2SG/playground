@@ -10,9 +10,8 @@ REPO = os.environ["GITHUB_REPOSITORY"]
 PR_NUMBER = os.environ["PR_NUMBER"]
 
 REVIEW_PROMPT = """You are an elite code reviewer. Review the following clusterfuzz sarif report.
-Respond starting with a table of found issues (organised in coloumn Description, File:Line, Recommendation),
-how it matters. Read the code at that file line ("physicalLocation": {"artifactLocation": { "uri": <filename>, "index": <value> },
-"region": { "startLine": <line number>, "startColumn": <column number> }}) and suggests how to fix that line,
+Respond starting with a table of found issues and the effected file (located under 'results' and 'location' respectively),
+how it matters. Then read the code at that file line and suggests how to fix that line.
 
 ```json
 {data_report}
