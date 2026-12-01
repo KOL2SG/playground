@@ -93,4 +93,5 @@ jobs:
         OLLAMA_MODEL: qwen3.8:latest
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         PR_NUMBER: ${{ github.event.pull_request.number }}
+        GITHUB_WORKSPACE: ${{ env.GITHUB_WORKSPACE }}
       run: python3 scripts/ai_clusterfuzz_review.py

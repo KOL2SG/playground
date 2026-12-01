@@ -8,9 +8,10 @@ MODEL = os.environ.get("OLLAMA_MODEL", "qwen3.8:latest")
 GITHUB_TOKEN = os.environ["GITHUB_TOKEN"]
 REPO = os.environ["GITHUB_REPOSITORY"]
 PR_NUMBER = os.environ["PR_NUMBER"]
+GITHUB_WORKSPACE = os.environ["GITHUB_WORKSPACE"]
 
 REVIEW_PROMPT = """You are an elite code reviewer. Review the following clusterfuzz sarif report.
-Respond starting with a table of found issues and the effected file located under 'results' and 'location' (prefix is ~/github/playground/) respectively,
+Respond starting with a table of found issues and the effected file located under 'results' and 'location' (prefix is {GITHUB_WORKSPACE}) respectively,
 how it matters. Then read the code at that file line and suggests how to fix that line.
 
 ```json
