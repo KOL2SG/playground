@@ -23,7 +23,6 @@ MODEL = os.environ.get("OLLAMA_MODEL", "qwen3.8:latest")
 GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN")
 REPO = os.environ.get("GITHUB_REPOSITORY", "KOL2SG/playground")
 PR_NUMBER = os.environ.get("PR_NUMBER", "1")
-SARIF_FILE = os.environ.get("SARIF_FILE", "cifuzz-sarif/results.sarif")
 # Number of lines of source context to include around each reported line
 CONTEXT_LINES = int(os.environ.get("CONTEXT_LINES", "10"))
 
@@ -213,7 +212,8 @@ def post_comment(review_text):
 # Main
 # ---------------------------------------------------------------------------
 def main():
-    findings = list(parse_sarif({SARIF_FILE}))
+    sarif_file = os.environ.get("SARIF_FILE", "cifuzz-sarif/results.sarif")
+    findings = list(parse_sarif(sarif_file))
 
     # Read code context for each finding
     code_contexts = []
