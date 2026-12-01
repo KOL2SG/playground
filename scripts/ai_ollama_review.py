@@ -213,12 +213,7 @@ def post_comment(review_text):
 # Main
 # ---------------------------------------------------------------------------
 def main():
-    if len(sys.argv) != 2:
-        print("Usage: python3 ai_ollama_review.py <sarif-file>", file=sys.stderr)
-        return 1
-
-    sarif_file = sys.argv[1]
-    findings = list(parse_sarif(sarif_file))
+    findings = list(parse_sarif({SARIF_FILE}))
 
     # Read code context for each finding
     code_contexts = []
