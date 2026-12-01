@@ -215,7 +215,7 @@ GITHUB_REPOSITORY=KOL2SG/playground
 PR_NUMBER=<pr-number>
 ```
 
-### ai_cs_review.py — AI review of a GitHub code-scanning SARIF
+### ai_ollama_review.py — AI code-scanning review with code context
 
 Pulls the SARIF for one code-scanning run (default ID 3, i.e. the
 `security/code-scanning/3` tab), extracts every finding, prompts the local
@@ -228,14 +228,16 @@ export GITHUB_TOKEN=<repo+issues token>
 export GITHUB_REPOSITORY=KOL2SG/playground
 export PR_NUMBER=<pr-number>
 
-python scripts/ai_cs_review.py
+# For local dev (no GITHUB_TOKEN/REPOSITORY/PR_NUMBER):
+export OLLAMA_URL=http://127.0.0.1:11434/api/generate
+export OLLAMA_MODEL=qwen3.8:latest
+python3 scripts/ai_ollama_review.py cifuzz-sarif/results.sarif
 ```
 
-The LLM prompt asks for a short, actionable report: a findings table (rule,
-severity, file:line, finding, suggested fix) plus a "high-risk" call-out for
-crashes, memory corruption, undefined behaviour, data races, and leaks. It
-explicitly tells the model not to fix the input/fuzzer harness but to fix the
-code under test.
+The LLM prompt includes the actual source code around each reported line
+(e.g. `src/foo/bar.c:123` → `>> 123 | buf[10] = 42;`), so the model can
+suggest precise fixes. It explicitly tells the model not to fix the input/
+fuzzer harness but to fix the code under test.
 
 ---
 
@@ -257,7 +259,7 @@ code under test.
 | `cflite_batch.yml` | every 6 hours | Batch fuzzing (address sanitizer). |
 | `clang-code-coverage.yml` | push `main`/`test` | Per-file Clang-18 coverage (dynamic, edge coverage). |
 | `ai-code-reviews.yml` | PR | Ollama PR diff review → PR comment. |
-| `ai-cs-review.yml` | PR | ClusterFuzzLite SARIF upload + AI code-scanning review (Ollama) → PR comment. |
+| `ai_ollama_review.yml` | PR | ClusterFuzzLite SARIF upload + AI code-scanning review (Ollama) with code context → PR comment. |
 | `ai-security-review.yml` | PR | Draugr scan + Ollama security review → PR comment. |
 | `go-fuzz.yml` (new) | PR → `src/GO/**` | Go native fuzzing (`go test -fuzz`). |
 | `security_check.yml.bak`, `draugr.yml.bak` | — | Backup / reference Draugr static-analysis workflows. |

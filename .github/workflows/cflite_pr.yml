@@ -94,4 +94,5 @@ jobs:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         PR_NUMBER: ${{ github.event.pull_request.number }}
         GITHUB_WORKSPACE: ${{ env.GITHUB_WORKSPACE }}
-      run: python3 scripts/ai_clusterfuzz_review.py
+        SARIF_FILE: cifuzz-sarif/results.sarif
+      run: python3 scripts/ai_ollama_review.py
