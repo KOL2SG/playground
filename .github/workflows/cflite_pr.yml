@@ -29,10 +29,12 @@ jobs:
       uses: KOL2SG/action-clean@master
       with:
         path: out/artifacts
-    # - name: Checkout PR
-    #   uses: KOL2SG/checkout@main
-    #   with:
-    #       fetch-depth: 0
+
+    - name: Checkout PR
+      uses: KOL2SG/checkout@main
+      with:
+          fetch-depth: 0
+
     - name: Fetch PR merge ref
       # Give the ClusterFuzzLite script a local ref it can git-checkout
       # even if the runner did not pre-fetch the PR merge commit.
@@ -41,10 +43,7 @@ jobs:
         git fetch origin +refs/pull/${{ github.event.pull_request.number }}/merge:refs/remotes/pull/${{ github.event.pull_request.number }}/merge
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-    # - name: Checkout PR
-    #   uses: KOL2SG/checkout@main
-    #   with:
-    #     fetch-depth: 0
+
     - name: Build Fuzzers (${{ matrix.sanitizer }})
       id: build
       uses: KOL2SG/clusterfuzzlite/actions/build_fuzzers@main
@@ -58,6 +57,7 @@ jobs:
         storage-repo: https://${{ secrets.PERSONAL_ACCESS_TOKEN }}@github.com/KOL2SG/scanning-results.git
         storage-repo-branch: main   # Optional. Defaults to "main"
         storage-repo-branch-coverage: gh-pages  # Optional. Defaults to "gh-pages".
+
     - name: Run Fuzzers (${{ matrix.sanitizer }})
       id: run
       uses: KOL2SG/clusterfuzzlite/actions/run_fuzzers@main
@@ -73,6 +73,7 @@ jobs:
         storage-repo: https://${{ secrets.PERSONAL_ACCESS_TOKEN }}@github.com/KOL2SG/scanning-results.git
         storage-repo-branch: main   # Optional. Defaults to "main"
         storage-repo-branch-coverage: gh-pages  # Optional. Defaults to "gh-pages".
+
     - name: Upload ClusterFuzzLite SARIF to code scanning
       if: always()
       uses: KOL2SG/codeql-action/upload-sarif@main
@@ -84,11 +85,12 @@ jobs:
         sarif_file: 'cifuzz-sarif/results.sarif'
         # Category separates this analysis from other code-scanning uploads.
         category: clusterfuzzlite-pr
-    # - name: Run Ollama-backed code-scanning review
-    #   if: always()
-    #   env:
-    #     OLLAMA_URL: http://127.0.0.1:11434/api/generate
-    #     OLLAMA_MODEL: qwen3.8:latest
-    #     GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-    #     PR_NUMBER: ${{ github.event.pull_request.number }}
-    #   run: python3 scripts/ai_cs_review.py
+
+    - name: Run Ollama-backed code-scanning review
+      if: always()
+      env:
+        OLLAMA_URL: http://127.0.0.1:11434/api/generate
+        OLLAMA_MODEL: qwen3.8:latest
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+      run: python3 scripts/ai_clusterfuzz_review.py
