@@ -231,9 +231,16 @@ def main():
     prompt = build_prompt(findings, code_contexts)
     review = call_ollama(prompt)
 
-    # Optional: post to GitHub
-    # if GITHUB_TOKEN and GITHUB_REPOSITORY and PR_NUMBER:
-    #     post_comment(review)
+    # Post to GitHub if in GitHub Actions mode (GITHUB_TOKEN set)
+    if GITHUB_TOKEN and REPO and PR_NUMBER:
+        try:
+            post_comment(review)
+            print("[ai_ollama_review] Review posted to PR #" + PR_NUMBER)
+        except Exception as e:
+            print(f"[ai_ollama_review] WARNING: posting to GitHub failed: {e}", file=sys.stderr)
+    else:
+        # Local dev mode: just print the review
+        print("[ai_ollama_review] Running in local mode (no PR comment posted)")
 
     print("=" * 60)
     print("Ollama review (self-hosted qwen3.8:latest)")
