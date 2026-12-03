@@ -332,6 +332,32 @@ You'll get a concise bullet-point comment listing the most critical findings wit
 
 ---
 
+## 🤖 Hermes Telegram Gateway
+
+This repo is monitored via a **Hermes Telegram gateway** that forwards workflow
+events, PR comments, and CI status to a Telegram chat in real time. This lets
+the team receive:
+
+- PR opened / updated / merged notifications
+- AI code-review comments as they are posted
+- ClusterFuzzLite fuzzing results (SARIF upload status)
+- Security scan gate pass/fail results
+
+The gateway runs on the self-hosted runner and connects to Telegram via the
+Hermes agent's built-in Telegram integration. No external webhook hosting is
+needed — the Hermes agent maintains a long-polling connection to the Telegram
+Bot API.
+
+To set up your own:
+
+1. Create a Telegram bot via `@BotFather` and get the bot token.
+2. Add the bot to your target chat and get the chat ID.
+3. In the Hermes profile, configure the Telegram gateway with the token and
+   chat ID.
+4. The gateway will start polling and forwarding events.
+
+---
+
 ## 📄 License
 
 MIT (see `LICENSE`).
