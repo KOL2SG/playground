@@ -54,7 +54,11 @@ jobs:
         # Optional but recommended: used to only run fuzzers that are affected
         # by the PR.
         # See later section on "Git repo for storage".
+<<<<<<< HEAD
         storage-repo: KOL2SG/scanning-results.git
+=======
+        storage-repo: https://${{ secrets.PERSONAL_ACCESS_TOKEN }}@github.com/KOL2SG/scanning-results.git
+>>>>>>> parent of b8beca5 (Use github token because storage repo is made private)
         storage-repo-branch: main   # Optional. Defaults to "main"
         storage-repo-branch-coverage: gh-pages  # Optional. Defaults to "gh-pages".
 
@@ -70,7 +74,11 @@ jobs:
         # Optional but recommended: used to download the corpus produced by
         # batch fuzzing.
         # See later section on "Git repo for storage".
+<<<<<<< HEAD
         storage-repo: KOL2SG/scanning-results.git
+=======
+        storage-repo: https://${{ secrets.PERSONAL_ACCESS_TOKEN }}@github.com/KOL2SG/scanning-results.git
+>>>>>>> parent of b8beca5 (Use github token because storage repo is made private)
         storage-repo-branch: main   # Optional. Defaults to "main"
         storage-repo-branch-coverage: gh-pages  # Optional. Defaults to "gh-pages".
 
